@@ -4,12 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QR Codes — Euro Motors</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="./src/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./src/icons/icone-192.png">
+  <link rel="apple-touch-icon" href="./src/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./src/styles.css">
 </head>
 <body>
   <header id="topo" hidden>
     <strong>QR Codes — Euro Motors</strong>
-    <nav><a href="#/">Adesivos</a> <a href="#/novo">Novo adesivo</a> <button id="sair" type="button">Sair</button></nav>
+    <nav><a href="#/">Adesivos</a> <button id="instalar" type="button" hidden>Instalar app</button> <button id="sair" type="button">Sair</button></nav>
   </header>
   <main id="app"></main>
   <script type="module" src="./src/app.js"></script>

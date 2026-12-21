@@ -5,11 +5,14 @@ import { renderLista } from './views/lista.js';
 import { renderNovo } from './views/novo.js';
 import { renderDetalhe } from './views/detalhe.js';
 import { criarGuardaRender } from './lib/guarda-render.js';
+import { prepararInstalacao } from './instalar.js';
 
 const guarda = criarGuardaRender();
 
 const app = document.getElementById('app');
 const topo = document.getElementById('topo');
+
+prepararInstalacao(document.getElementById('instalar'));
 
 document.getElementById('sair').addEventListener('click', async () => {
   if (supabase) await supabase.auth.signOut();

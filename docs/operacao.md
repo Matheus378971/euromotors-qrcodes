@@ -10,8 +10,8 @@ Os adesivos apontam para um link permanente de uma **campanha do Alpes.one**, qu
 4. Em **Authentication > Sign In / Providers**, manter **"Allow new users to sign up" DESLIGADO** e **"Allow anonymous sign-ins" DESLIGADO**. O `tests/rls-check.sh` (passo 9) verifica os dois.
 5. Preencher `SUPABASE_URL` e `SUPABASE_ANON_KEY` em `src/config.js`. Copiar a chave **"publishable"** (`sb_publishable_...`) em **Settings > API Keys** (a "anon" legacy também funciona, mas o Supabase vai aposentá-la). **Nunca** a "secret" nem a `service_role`. Se o login falhar com a chave publishable, a primeira coisa a conferir é a versão do supabase-js em `src/supabase.js`.
 6. No GitHub, em **Settings > Secrets and variables > Actions > Variables**, criar as variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` (mesmos valores).
-7. Subir o código para um repositório **público** chamado `euromotors-qr`.
-8. Em **Settings > Pages**, escolher a fonte **GitHub Actions**. Depois disso, em **Actions > Publicar no Pages > Run workflow** (a primeira execução, feita antes de ativar o Pages, falha). O painel fica em `https://<conta>.github.io/euromotors-qr/`.
+7. Subir o código para um repositório **público** chamado `euromotors-qrcodes`.
+8. Em **Settings > Pages**, escolher a fonte **GitHub Actions**. Depois disso, em **Actions > Publicar no Pages > Run workflow** (a primeira execução, feita antes de ativar o Pages, falha). O painel fica em `https://<conta>.github.io/euromotors-qrcodes/`.
 9. Rodar a checagem de segurança do banco:
    ```
    SUPABASE_URL=https://xxxx.supabase.co SUPABASE_ANON_KEY=... bash tests/rls-check.sh
@@ -59,21 +59,20 @@ Edite **só a URL dentro da linha** (Header tags e Body tags) na campanha e salv
 
 Se o projeto pausar, abra o painel do Supabase e use **Restore project**. Só dá para restaurar até **90 dias** após a pausa; depois disso os dados podem ser perdidos. Os adesivos continuam funcionando mesmo com o projeto pausado.
 
-## 8. Adicionar Rio Preto (PENDENTE)
+## 8. Unidades
 
-O domínio de Rio Preto ainda **não foi encontrado**, por isso só Jundiaí está em `src/config.js`. Para adicionar:
+As unidades ficam em `UNIDADES`, no `src/config.js`: Jundiaí (`jundiai.bmw.euromotors.com.br`) e São José do Rio Preto (`sjrp.bmw.euromotors.com.br`). **Não mude o domínio de uma unidade que já tenha adesivo colado.** Unidade nova também precisa ser liberada na regra `unidade in (...)` da tabela `adesivos`.
 
-1. No hub do Alpes.one, abrir o site **"Euromotors | Bmw (SP) - SJRP"** e ler o **endereço público** de uma das campanhas (o domínio).
-2. Em `src/config.js`, dentro de `UNIDADES`, copiar o formato de `jundiai` e acrescentar:
-   ```js
-   riopreto: { nome: 'BMW Euro Motors SJRP', dominio: '<domínio>' },
-   ```
-3. Rodar `npm test` e fazer commit.
+## Instalar o painel como app
+
+- **Chrome ou Edge (computador e Android):** botão **Instalar app** no topo do painel, ou o ícone de instalar na barra de endereço.
+- **iPhone:** no Safari, **Compartilhar > Adicionar à Tela de Início**.
+
+O app precisa de internet, porque os dados ficam no Supabase.
 
 ## 9. Pendências antes de usar adesivos
 
 - [ ] **Apagar a campanha de teste `qr-teste`** (ID 1089, Jundiaí) do hub depois dos testes; nunca usar em adesivo.
-- [ ] Adicionar Rio Preto (seção 8).
 
 ## 10. Piloto (a fazer)
 
