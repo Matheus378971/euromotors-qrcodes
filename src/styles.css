@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c1c1e; background: #f4f5f7; }
+header { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1.5rem; background: #1c69d4; color: #fff; }
+header a { color: #fff; margin-right: 1rem; }
+main { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
+.cartao { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.estreito { max-width: 380px; margin: 3rem auto; }
+label { display: block; margin: .75rem 0; font-weight: 600; }
+input, select, textarea { display: block; width: 100%; padding: .5rem; margin-top: .25rem; font: inherit; border: 1px solid #b8bcc4; border-radius: 4px; }
+textarea { font-family: ui-monospace, monospace; font-size: .85rem; }
+button, .botao { display: inline-block; padding: .5rem 1rem; font: inherit; color: #fff; background: #1c69d4; border: 0; border-radius: 4px; cursor: pointer; text-decoration: none; }
+header button { background: #fff; color: #1c69d4; }
+button:disabled { opacity: .6; }
+.barra { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; align-items: center; }
+.barra input, .barra select { width: auto; margin: 0; flex: 1 1 200px; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #e3e5e8; }
+tr.inativo td { color: #8a8f98; text-decoration: line-through; background: #f0f0f2; }
+tr.inativo td:last-child { text-decoration: none; font-weight: 600; }
+.erro { color: #b3261e; }
+.aviso { padding: .75rem 1rem; background: #fff4d6; border-left: 4px solid #e0a800; }
+.qr { width: 260px; max-width: 100%; border: 1px solid #e3e5e8; }
+.qr svg { display: block; width: 100%; height: auto; }
+.bloco { margin: 1rem 0; }
+.previa { white-space: pre-wrap; word-break: break-all; background: #fff; padding: .5rem; border: 1px dashed #b8bcc4; min-height: 1.5rem; }
+.historico { padding-left: 1.2rem; word-break: break-all; }
+.permalink { word-break: break-all; }

@@ -1,0 +1,11 @@
+{
+  "name": "euromotors-qr",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0"
+  }
+}

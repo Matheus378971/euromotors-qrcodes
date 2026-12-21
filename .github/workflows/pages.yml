@@ -1,0 +1,42 @@
+# Publica o painel no GitHub Pages a cada push na main.
+# Só vão para o site: index.html, src/ e vendor/ (docs, testes e SQL ficam de fora).
+name: Publicar no Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Montar pasta publicada
+        run: |
+          mkdir _site
+          cp index.html _site/
+          cp -r src _site/src
+          cp -r vendor _site/vendor
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
