@@ -10,7 +10,7 @@ node check.mjs <caminho>/supabase/schema.sql          # projeto novo, sem grants
 AUTO=1 node check.mjs <caminho>/supabase/schema.sql   # projeto antigo, com grants automáticos
 ```
 
-Saída esperada: 36 linhas `PASS` e, no fim, `0 falha(s)` (exit 0). Sem `supabase/schema.sql`, falha na primeira linha (RED).
+Saída esperada: 42 linhas `PASS` e, no fim, `0 falha(s)` (exit 0). Sem `supabase/schema.sql`, falha na primeira linha (RED).
 
 Limite: o PGlite não valida PostgREST/JWT/chave anon. Isso só se testa no projeto real com `tests/rls-check.sh`.
 
@@ -91,6 +91,14 @@ t('(e) adesivo novo nasce sem publicação', (await db.query('select destino_pub
 e = await err('authenticated', `update adesivos set destino_publicado=destino where id='${id}'`); t('(e) authenticated marca como publicado', e===null, e?.code);
 e = await err('anon', `update adesivos set destino_publicado='x' where id='${id}'`); t('(e) anon não marca (42501)', e?.code==='42501', e?.code);
 await db.exec(sql); t('(e) rodar o schema de novo não mexe no que já está publicado', (await db.query('select destino_publicado=destino ok from adesivos where id=$1',[id])).rows[0].ok===true);
+// chaves: abre as letras do adesivo impresso; só quem entra no painel lê, e ninguém altera pela API
+await db.exec("insert into chaves (nome, valor) values ('letras', 'abc')");
+t('(f) authenticated lê a chave', (await as('authenticated', "select valor from chaves where nome='letras'")).rows[0]?.valor==='abc');
+e = await err('anon', "select valor from chaves"); t('(f) anon não lê chave (42501)', e?.code==='42501', e?.code);
+for (const [nome, q] of [['cria', "insert into chaves values ('x','y')"], ['altera', "update chaves set valor='y'"], ['apaga', 'delete from chaves']]) {
+  e = await err('authenticated', q); t(`(f) authenticated não ${nome} chave (42501)`, e?.code==='42501', e?.code);
+}
+await db.exec(sql); t('(f) rodar o schema de novo mantém a chave', (await db.query('select valor from chaves')).rows[0].valor==='abc');
 const own=(await db.query("select id from adesivos where slug='qr-own'")).rows[0].id;
 await db.exec(`delete from auth.users where id='${U}'`);
 const cp=(await db.query(`select criado_por from adesivos where id='${own}'`)).rows[0].criado_por;

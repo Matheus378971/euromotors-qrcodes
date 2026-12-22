@@ -35,7 +35,7 @@ O painel conduz as três etapas: **Criar**, **Publicar** e **Testar**.
    Body tags:   <p>Redirecionando… <a href="PÁGINA">Clique aqui se não for redirecionado automaticamente</a></p>
    ```
 3. **Testar:** ler o QR com o celular e clicar em **Abriu certo**. Só aí o adesivo passa de **Falta publicar** para **No ar**.
-4. Na página do adesivo, baixar o **SVG** para a gráfica ou o **PNG** para tela. Antes de colar, testar no **iPhone e no Android**.
+4. **Imprimir:** na página do adesivo, clicar em **Baixar adesivo pronto (PDF)**. Ele sai no modelo da Euro Motors, em 9,7 × 13,75 cm e sem sangria. O **Nome no adesivo** vem do modelo do carro e pode ser mudado antes de baixar; a mudança vale só para aquele download. Também dá para baixar só o QR, em SVG ou PNG. Antes de colar, testar no **iPhone e no Android**.
 
 ## 4. Trocar a página ou apagar
 
@@ -43,6 +43,14 @@ O painel conduz as três etapas: **Criar**, **Publicar** e **Testar**.
 - **Apagar (lixeira na lista):** tira o adesivo só do painel, e dá para desfazer na hora. **Retire também os códigos de Header tags e Body tags da campanha no Alpes.one**; sem isso, o adesivo impresso continua abrindo a página do carro. Criar de novo com a mesma unidade e a mesma URL reaproveita o adesivo apagado, e a publicação recomeça do zero. Se a campanha antiga ainda existir no Alpes.one, abra essa campanha em vez de criar outra com a mesma URL.
 
 No banco, a coluna `destino_publicado` guarda a página que os códigos colados abrem: vazia até a primeira publicação e igual a `destino` quando está **No ar**.
+
+### Trocar o modelo do adesivo
+
+O modelo veio do `Base.pptx` e fica em `src/modelo/`:
+
+- `arte.jpg`: a faixa com a logo e o "Saiba mais". Para trocar, basta substituir o arquivo por outro JPEG na mesma proporção.
+- `compor.js`: tamanho da página e posição do QR e do nome, em pontos (1 cm = 28,35 pontos).
+- `letras.bin`: as letras da BMWTypeNext Regular. A fonte é da BMW e este repositório é público, então o arquivo vai **cifrado**, e a chave fica na tabela `chaves` do Supabase, que só quem entra no painel lê. Para gerar de novo: `python3 scripts/letras.py BMWTypeNext-Regular.otf`, e rodar no Supabase o SQL que ele mostra. **Nunca subir a fonte nem a chave para o GitHub.**
 
 ## 5. Regra de ouro
 

@@ -9,11 +9,13 @@ export function linha(dados) {
     atualizado_em: '2026-12-20T12:00:00Z', ...dados };
 }
 
-export function clienteFalso(linhas = []) {
+// `chaves`: o que a tabela de chaves devolve a quem entrou no painel.
+export function clienteFalso(linhas = [], chaves = {}) {
   const banco = linhas.map((l) => ({ ...l }));
   const cliente = { banco, erro: null, from };
   function from(tabela) {
-    if (tabela !== 'adesivos') throw new Error(`tabela inesperada: ${tabela}`);
+    if (tabela !== 'adesivos' && tabela !== 'chaves') throw new Error(`tabela inesperada: ${tabela}`);
+    const linhasDe = tabela === 'adesivos' ? banco : Object.entries(chaves).map(([nome, valor]) => ({ nome, valor }));
     const filtros = [];
     let acao = ['ler'];
     let ordem = null;
@@ -34,7 +36,7 @@ export function clienteFalso(linhas = []) {
         if (proibida) return { data: null, error: { code: '42501', message: `permission denied for column ${proibida}` } };
         achadas = banco.filter(passa);
         achadas.forEach((l) => Object.assign(l, valores));
-      } else achadas = banco.filter(passa);
+      } else achadas = linhasDe.filter(passa);
       if (ordem) achadas = [...achadas].sort((a, b) => (a[ordem[0]] < b[ordem[0]] ? -1 : 1) * (ordem[1] ? 1 : -1));
       const copia = achadas.map((l) => ({ ...l }));
       if (forma === 'lista') return { data: copia, error: null };

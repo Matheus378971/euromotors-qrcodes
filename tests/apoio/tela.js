@@ -33,6 +33,7 @@ export async function abrir(render, client, extra = {}) {
   const texto = (e = document.body) => (typeof e === 'string' ? um(e) : e)?.textContent.replace(/\s+/g, ' ').trim();
   return {
     um, todos, texto,
+    async esperar(pronto) { for (let i = 0; i < 100 && !pronto(); i++) await respiro(); },
     achar: (s, t) => todos(s).find((e) => texto(e).includes(t)),
     async clicar(e) {
       const alvo = typeof e === 'string' ? um(e) : e;
