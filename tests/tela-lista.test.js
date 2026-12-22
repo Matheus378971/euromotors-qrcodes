@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { abrir, baixados } from './apoio/tela.js';
+import { abrir } from './apoio/tela.js';
 import { clienteFalso, linha } from './apoio/cliente-falso.js';
 import { renderLista } from '../src/views/lista.js';
 
@@ -88,14 +88,6 @@ test('filtro por unidade e busca por modelo ou link', async () => {
   assert.deepEqual(nomes(t), ['BMW X5']);
   await t.digitar('[type=search]', 'zzz');
   assert.match(t.texto(), /Nenhum adesivo encontrado/);
-});
-
-test('planilha leva todos os adesivos, mesmo com filtro ligado', async () => {
-  const t = await abrir(renderLista, clienteFalso([X5, IX3]));
-  await t.clicar(t.achar('.chips button', 'Rio Preto'));
-  await t.clicar(t.achar('button', 'Baixar planilha'));
-  const csv = await baixados[0].text();
-  assert.ok(csv.includes('BMW iX3') && csv.includes('BMW X5'));
 });
 
 test('sem adesivos, convida a criar; sem conexão, deixa tentar de novo', async () => {

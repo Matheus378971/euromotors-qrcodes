@@ -1,4 +1,4 @@
-import { baixar, el, preencher } from '../dom.js';
+import { el, preencher } from '../dom.js';
 import { icone } from '../icones.js';
 import { UNIDADES } from '../config.js';
 import { rotaDe } from '../rotas.js';
@@ -9,7 +9,6 @@ import { linkCurto } from '../lib/pagina.js';
 import { permalinkSeguro } from '../lib/unidade.js';
 import { qrSvg } from '../lib/qr.js';
 import { slugify } from '../lib/slug.js';
-import { toCsv } from '../lib/csv.js';
 
 function linha(a, aoApagar) {
   const u = unidadeDe(a);
@@ -73,8 +72,6 @@ export const renderLista = (raiz, { client, ativo }) => carregar(raiz, ativo, ()
     el('div', { class: 'busca' }, icone('lupa'), busca));
   const colunas = el('div', { class: 'colunas', 'aria-hidden': 'true' },
     ['Adesivo', 'Unidade', 'Página que abre', 'Situação'].map((c) => el('span', {}, c)));
-  const planilha = el('div', { class: 'planilha' }, el('button', { type: 'button', class: 'liga', onclick: () =>
-    baixar(new Blob([toCsv(todos)], { type: 'text/csv;charset=utf-8' }), 'adesivos.csv') }, 'Baixar planilha com todos os adesivos'));
 
   function desenhar() {
     const palavras = slugify(busca.value).split('-');
@@ -90,7 +87,7 @@ export const renderLista = (raiz, { client, ativo }) => carregar(raiz, ativo, ()
     preencher(vazia, rico(todos.length ? 'Nenhum adesivo encontrado.' : 'Nenhum adesivo ainda. Crie o primeiro em **Novo**.'));
     colunas.hidden = itens.hidden = !visiveis.length;
     vazia.hidden = !!visiveis.length;
-    filtros.hidden = planilha.hidden = !todos.length;
+    filtros.hidden = !todos.length;
   }
 
   function aoApagar(a) {
@@ -112,5 +109,5 @@ export const renderLista = (raiz, { client, ativo }) => carregar(raiz, ativo, ()
   desenhar();
   montar(raiz, 'lista', 'Adesivos',
     el('div', { class: 'entre cab' }, titulo, el('a', { class: 'novo', href: '#/novo' }, 'Novo', pc(' adesivo'))),
-    falta, filtros, el('div', {}, colunas, itens, vazia), planilha);
+    falta, filtros, el('div', {}, colunas, itens, vazia));
 }, false);
