@@ -42,3 +42,15 @@ test('UNIDADES tem São José do Rio Preto', () => {
 test('cabeçalho não repete o "Novo adesivo" da lista', () => {
   assert.doesNotMatch(html, /Novo adesivo/);
 });
+
+test('tudo o que a página pede existe e é buscado por caminho relativo (o painel mora em uma subpasta)', () => {
+  const css = fs.readFileSync(new URL('src/styles.css', raiz), 'utf8');
+  const daPagina = [...html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)].map((m) => m[1]);
+  const doEstilo = [...css.matchAll(/url\(['"]?([^'")]+)/g)].map((m) => m[1]);
+  assert.ok(daPagina.includes('./src/app.js') && daPagina.includes('./src/styles.css') && doEstilo.length);
+  for (const [lista, base] of [[daPagina, raiz], [doEstilo, new URL('src/', raiz)]])
+    for (const c of lista) {
+      assert.match(c, /^\.\.?\//, c);
+      assert.ok(fs.existsSync(new URL(c, base)), c);
+    }
+});
