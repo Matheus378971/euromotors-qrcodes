@@ -3,7 +3,7 @@ import { el, preencher } from './dom.js';
 import { icone } from './icones.js';
 import { cel, pc, rico } from './pecas.js';
 
-const chaveDe = (a, jeito) => `guia:${jeito}:${a.id}:${a.destino}`;
+const chaveDe = (a, jeito) => `passos:${jeito}:${a.id}:${a.destino}`;
 const memoria = {
   ler(chave) { try { return Number(sessionStorage.getItem(chave)) || 0; } catch { return 0; } },
   gravar(chave, n) { try { sessionStorage.setItem(chave, n); } catch { /* sem memória, a guia só não lembra */ } },
@@ -19,19 +19,18 @@ async function copiar(texto, visivel) {
   return document.execCommand?.('copy') ? 'Copiado' : 'Use Ctrl+C';
 }
 
-// passos: { texto, mostra?, copia?: { valor, visivel, oque }, abre?: attrs => link }
+// passos: { texto, mostra?, copia?: { valor, visivel, oque } }
 export function montarGuia(a, jeito, passos, fim) {
   const chave = chaveDe(a, jeito);
   let feitos = memoria.ler(chave);
   const avancar = (n) => { feitos = Math.max(feitos, n); memoria.gravar(chave, feitos); pintar(); };
 
-  const linhas = passos.map(({ texto, mostra, copia, abre }, i) => {
+  const linhas = passos.map(({ texto, mostra, copia }, i) => {
     const numero = el('span');
-    const botao = abre?.({ onclick: () => avancar(i + 1) })
-      ?? (copia && el('button', { type: 'button', onclick: async () => {
-        preencher(botao, await copiar(copia.valor, copia.visivel));
-        avancar(i + 1);
-      } }, pc('Copiar'), cel(`Copiar ${copia.oque}`)));
+    const botao = copia && el('button', { type: 'button', onclick: async () => {
+      preencher(botao, await copiar(copia.valor, copia.visivel));
+      avancar(i + 1);
+    } }, pc('Copiar'), cel(`Copiar ${copia.oque}`));
     return { numero, botao, li: el('li', {}, el('span', { class: 'num' }, numero), el('p', {}, rico(texto)), mostra, botao) };
   });
 

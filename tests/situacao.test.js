@@ -5,8 +5,8 @@ import { noAr, campanhaExiste, paginaAntiga } from '../src/lib/situacao.js';
 const A = 'https://a.com/nova';
 const casos = [
   // o que está publicado, no ar?, campanha existe?, página antiga que o QR ainda abre
-  ['campanha ainda não criada', null, false, false, null],
-  ['campanha sem os códigos', '', false, true, null],
+  ['ainda não publicado', null, false, false, null],
+  ['valor vazio, de quando o painel marcava os apagados', '', false, false, null],
   ['códigos abrem a página antiga', 'https://a.com/velha', false, true, 'https://a.com/velha'],
   ['códigos abrem a página certa', A, true, true, null],
 ];

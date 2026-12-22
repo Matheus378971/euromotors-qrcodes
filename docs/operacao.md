@@ -40,9 +40,9 @@ O painel conduz as três etapas: **Criar**, **Publicar** e **Testar**.
 ## 4. Trocar a página ou apagar
 
 - **Trocar página:** salvar a página nova no painel, substituir os dois códigos na campanha e testar. Enquanto isso não é feito, o QR continua abrindo a página antiga e a lista avisa. **O adesivo impresso continua o mesmo.** Não edite a página à mão no código: ela aparece duas vezes no Header.
-- **Apagar (lixeira na lista):** tira o adesivo só do painel, e dá para desfazer na hora. **Retire também os códigos de Header tags e Body tags da campanha no Alpes.one**; sem isso, o adesivo impresso continua abrindo a página do carro. Criar de novo com a mesma unidade e a mesma URL reaproveita o adesivo apagado.
+- **Apagar (lixeira na lista):** tira o adesivo só do painel, e dá para desfazer na hora. **Retire também os códigos de Header tags e Body tags da campanha no Alpes.one**; sem isso, o adesivo impresso continua abrindo a página do carro. Criar de novo com a mesma unidade e a mesma URL reaproveita o adesivo apagado, e a publicação recomeça do zero. Se a campanha antiga ainda existir no Alpes.one, abra essa campanha em vez de criar outra com a mesma URL.
 
-No banco, a coluna `destino_publicado` guarda a página que os códigos colados abrem: vazia (`null`) quando a campanha ainda não foi criada, `''` quando a campanha existe sem os códigos, e igual a `destino` quando está **No ar**.
+No banco, a coluna `destino_publicado` guarda a página que os códigos colados abrem: vazia até a primeira publicação e igual a `destino` quando está **No ar**.
 
 ## 5. Regra de ouro
 

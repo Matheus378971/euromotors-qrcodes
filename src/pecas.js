@@ -2,7 +2,7 @@
 import { el, preencher } from './dom.js';
 import { icone } from './icones.js';
 import { rotaDe } from './rotas.js';
-import { ALPES_CAMPANHAS, UNIDADES } from './config.js';
+import { UNIDADES } from './config.js';
 import { qrSvg } from './lib/qr.js';
 import { permalinkSeguro } from './lib/unidade.js';
 import { partesDoLink } from './lib/pagina.js';
@@ -20,8 +20,6 @@ export const unidadeDe = (a) => UNIDADES[a.unidade] ?? { nome: a.unidade, curto:
 export const nomeUnidade = (u) => (u.nome === u.curto ? u.nome : [pc(u.nome), cel(u.curto)]);
 
 export const volta = (href = '#/', rotulo = 'Adesivos') => el('a', { class: 'liga volta', href }, icone('volta'), rotulo);
-export const abrirAlpes = (attrs, ...rotulo) =>
-  el('a', { href: ALPES_CAMPANHAS, target: '_blank', rel: 'noopener', ...attrs }, rotulo);
 
 export const situacao = (publicado) => (publicado
   ? el('span', { class: 'situ' }, icone('noAr'), 'No ar')

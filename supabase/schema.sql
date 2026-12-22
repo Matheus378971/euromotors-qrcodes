@@ -16,8 +16,7 @@ create table if not exists adesivos (
   unique (unidade, slug)
 );
 
--- Página que os códigos colados no Alpes.one abrem hoje. null = campanha ainda não criada;
--- '' = campanha existe, mas sem os códigos; igual a `destino` = no ar.
+-- Página que os códigos colados no Alpes.one abrem hoje: vazia até a primeira publicação; igual a `destino` = no ar.
 alter table adesivos add column if not exists destino_publicado text;
 
 create table if not exists historico_destinos (
