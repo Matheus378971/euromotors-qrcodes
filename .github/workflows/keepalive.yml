@@ -1,6 +1,5 @@
 # Evita que o projeto gratuito do Supabase seja pausado por inatividade.
-# Chama a função registrar_keepalive() a cada 3 dias.
-# URL e chave anon (pública) ficam em Settings > Secrets and variables > Actions > Variables.
+# Chama a função registrar_keepalive() a cada 3 dias (rotina em .github/keepalive.mjs).
 name: Keep-alive Supabase
 
 on:
@@ -15,22 +14,7 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Chamar registrar_keepalive
-        env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-        run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "Faltam as variáveis do repositório SUPABASE_URL e/ou SUPABASE_ANON_KEY." >&2
-            exit 1
-          fi
-          status=$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
-            "${SUPABASE_URL%/}/rest/v1/rpc/registrar_keepalive" \
-            -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Content-Type: application/json" \
-            -d '{}')
-          echo "Status HTTP: $status"
-          if [ "$status" != "204" ]; then
-            echo "Keep-alive falhou: esperado 204, recebido $status." >&2
-            exit 1
-          fi
+        run: node .github/keepalive.mjs
