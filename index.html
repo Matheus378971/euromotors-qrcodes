@@ -3,19 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QR Codes — Euro Motors</title>
+  <title>QR codes | Euro Motors</title>
   <meta name="theme-color" content="#000000">
   <link rel="manifest" href="./src/manifest.webmanifest">
   <link rel="icon" type="image/png" href="./src/icons/icone-192.png">
   <link rel="apple-touch-icon" href="./src/icons/apple-touch-icon.png">
+  <link rel="preload" href="./vendor/fontes/syncopate-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./vendor/fontes/open-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./src/styles.css">
 </head>
-<body>
-  <header id="topo" hidden>
-    <strong>QR Codes — Euro Motors</strong>
-    <nav><a href="#/">Adesivos</a> <button id="instalar" type="button" hidden>Instalar app</button> <button id="sair" type="button">Sair</button></nav>
+<body class="app">
+  <header class="topo" id="topo" hidden>
+    <a class="inicio" href="#/"><img src="./src/marca/logo-branca.svg" width="1000" height="92" alt="Euro Motors, ir para Adesivos"></a>
+    <div class="menu">
+      <button class="liga" id="instalar" type="button" hidden>Instalar<span class="so-pc"> app</span></button>
+      <button class="liga" id="sair" type="button">Sair</button>
+    </div>
   </header>
   <main id="app"></main>
+  <div id="avisos" role="status"></div>
   <script type="module" src="./src/app.js"></script>
 </body>
 </html>

@@ -12,16 +12,13 @@ test('os dois workflows existem', () => {
   assert.ok(existsSync(KEEP));
 });
 
-test('keepalive: agenda, dispara manual e chama a função com checagem de 204', () => {
+test('keepalive: agenda, dispara manual e roda a rotina do repositório', () => {
   const t = ler(KEEP);
   assert.ok(t.includes("cron: '0 12 */3 * *'"));
   assert.ok(t.includes('workflow_dispatch'));
-  assert.ok(t.includes('registrar_keepalive'));
-  assert.match(t, /!=\s*"?204"?|==\s*"?204"?/);
-  assert.ok(t.includes('vars.SUPABASE_URL'));
-  assert.ok(t.includes('vars.SUPABASE_ANON_KEY'));
   assert.ok(t.includes('contents: read'));
-  assert.ok(t.includes('${SUPABASE_URL%/}/rest/v1/rpc/registrar_keepalive'), 'deve tirar a barra final da URL');
+  assert.match(t, /uses: actions\/checkout@v4[\s\S]*run: node \.github\/keepalive\.mjs/);
+  assert.ok(existsSync('.github/keepalive.mjs'));
 });
 
 test('pages: publica somente index.html, src e vendor, sem config.js', () => {

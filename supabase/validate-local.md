@@ -10,7 +10,7 @@ node check.mjs <caminho>/supabase/schema.sql          # projeto novo, sem grants
 AUTO=1 node check.mjs <caminho>/supabase/schema.sql   # projeto antigo, com grants automáticos
 ```
 
-Saída esperada: 32 linhas `PASS` e, no fim, `0 falha(s)` (exit 0). Sem `supabase/schema.sql`, falha na primeira linha (RED).
+Saída esperada: 36 linhas `PASS` e, no fim, `0 falha(s)` (exit 0). Sem `supabase/schema.sql`, falha na primeira linha (RED).
 
 Limite: o PGlite não valida PostgREST/JWT/chave anon. Isso só se testa no projeto real com `tests/rls-check.sh`.
 
@@ -86,6 +86,11 @@ e = await err('authenticated', `update adesivos set atualizado_em=now() where id
 const hc0=(await db.query('select count(*)::int c from historico_destinos')).rows[0].c;
 e = await err('authenticated', `update adesivos set destino='https://a.com.br/3', ativo=true, slug='qr-m235b', modelo='M235i' where id='${id}'`); t('(c) update de destino/ativo/slug/modelo ok', e===null, e?.code);
 t('(c) trigger ainda loga', (await db.query('select count(*)::int c from historico_destinos')).rows[0].c===hc0+1);
+// destino_publicado: página que os códigos colados no Alpes.one abrem
+t('(e) adesivo novo nasce sem publicação', (await db.query('select destino_publicado p from adesivos where id=$1',[id])).rows[0].p===null);
+e = await err('authenticated', `update adesivos set destino_publicado=destino where id='${id}'`); t('(e) authenticated marca como publicado', e===null, e?.code);
+e = await err('anon', `update adesivos set destino_publicado='x' where id='${id}'`); t('(e) anon não marca (42501)', e?.code==='42501', e?.code);
+await db.exec(sql); t('(e) rodar o schema de novo não mexe no que já está publicado', (await db.query('select destino_publicado=destino ok from adesivos where id=$1',[id])).rows[0].ok===true);
 const own=(await db.query("select id from adesivos where slug='qr-own'")).rows[0].id;
 await db.exec(`delete from auth.users where id='${U}'`);
 const cp=(await db.query(`select criado_por from adesivos where id='${own}'`)).rows[0].criado_por;

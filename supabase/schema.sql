@@ -16,6 +16,10 @@ create table if not exists adesivos (
   unique (unidade, slug)
 );
 
+-- Página que os códigos colados no Alpes.one abrem hoje. null = campanha ainda não criada;
+-- '' = campanha existe, mas sem os códigos; igual a `destino` = no ar.
+alter table adesivos add column if not exists destino_publicado text;
+
 create table if not exists historico_destinos (
   id               uuid primary key default gen_random_uuid(),
   adesivo_id       uuid not null references adesivos(id),
@@ -67,16 +71,16 @@ drop policy if exists adesivos_update on adesivos;
 create policy adesivos_select on adesivos for select to authenticated using (true);
 create policy adesivos_insert on adesivos for insert to authenticated with check (criado_por = auth.uid());
 create policy adesivos_update on adesivos for update to authenticated using (true) with check (true);
--- Colunas protegidas: clientes só alteram modelo, slug, destino e ativo
+-- Colunas protegidas: clientes só alteram modelo, slug, destino, ativo e destino_publicado
 -- (id, criado_por, criado_em e atualizado_em não; o gatilho cuida de atualizado_em)
 -- Projetos novos do Supabase não liberam tabelas para a API sozinhos: os grants são explícitos.
 revoke all on adesivos, historico_destinos, keepalive from anon, authenticated;
 grant select, insert on adesivos to authenticated;
 grant select on historico_destinos to authenticated;
 grant select on keepalive to anon, authenticated;
-grant update (modelo, slug, destino, ativo) on adesivos to authenticated;
+grant update (modelo, slug, destino, ativo, destino_publicado) on adesivos to authenticated;
 
--- sem política de delete: adesivos nunca são apagados, só desativados (ativo = false)
+-- sem política de delete: a lixeira do painel só esconde o adesivo (ativo = false)
 
 drop policy if exists historico_select on historico_destinos;
 create policy historico_select on historico_destinos for select to authenticated using (true);
