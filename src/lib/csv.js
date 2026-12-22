@@ -1,19 +1,18 @@
 import { UNIDADES } from '../config.js';
-import { buildPermalink } from './permalink.js';
+import { permalinkSeguro } from './unidade.js';
+import { noAr } from './situacao.js';
 
-const COLUNAS = ['unidade', 'modelo', 'slug', 'link permanente', 'destino', 'ativo', 'criado em', 'atualizado em'];
+const COLUNAS = ['Unidade', 'Modelo', 'Link do QR', 'Página que abre', 'Situação', 'Criado em'];
+const data = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short' });
 
 function cell(v) {
-  const s = v == null ? '' : String(v);
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const s = String(v ?? '');
+  return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+// O Excel em português separa colunas por ponto e vírgula e só lê os acentos com a marca \ufeff no começo.
 export function toCsv(adesivos) {
-  const rows = adesivos.map((a) => {
-    const un = UNIDADES[a.unidade];
-    const link = un ? buildPermalink(un.dominio, a.slug) : '';
-    return [a.unidade, a.modelo, a.slug, link, a.destino,
-      a.ativo ? 'sim' : 'não', a.criado_em, a.atualizado_em];
-  });
-  return [COLUNAS, ...rows].map((r) => r.map(cell).join(',')).join('\n');
+  const linhas = adesivos.map((a) => [UNIDADES[a.unidade]?.nome ?? a.unidade, a.modelo, permalinkSeguro(a.unidade, a.slug),
+    a.destino, noAr(a) ? 'No ar' : 'Falta publicar', data.format(new Date(a.criado_em))]);
+  return '\ufeff' + [COLUNAS, ...linhas].map((l) => l.map(cell).join(';')).join('\r\n');
 }
