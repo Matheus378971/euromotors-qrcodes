@@ -34,6 +34,7 @@ test('lixeira avisa para retirar os códigos da campanha daquele QR e cancelar n
   await t.clicar('[aria-label="Apagar BMW X5"]');
   assert.equal(t.um('dialog').open, true);
   assert.match(t.texto('dialog'), /Apagar BMW X5\?.*retire também os códigos de Header tags e Body tags da campanha qr-bmw-x5 no Alpes\.one/);
+  assert.equal(t.um('dialog a'), null, 'só Cancelar e Apagar');
   await t.clicar(t.achar('dialog button', 'Cancelar'));
   assert.equal(t.um('dialog'), null);
   assert.equal(c.banco.every((a) => a.ativo), true);

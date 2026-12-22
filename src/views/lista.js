@@ -2,7 +2,7 @@ import { baixar, el, preencher } from '../dom.js';
 import { icone } from '../icones.js';
 import { UNIDADES } from '../config.js';
 import { rotaDe } from '../rotas.js';
-import { abrirAlpes, carregar, mensagem, montar, nomeUnidade, ocupar, pc, recado, rico, situacao, unidadeDe } from '../pecas.js';
+import { carregar, mensagem, montar, nomeUnidade, ocupar, pc, recado, rico, situacao, unidadeDe } from '../pecas.js';
 import { apagarAdesivo, desfazerApagar, listarAdesivos } from '../service/adesivos.js';
 import { noAr, paginaAntiga } from '../lib/situacao.js';
 import { linkCurto } from '../lib/pagina.js';
@@ -40,8 +40,7 @@ function perguntar(a, apagar, depois) {
     el('div', { class: 'aviso corte' }, a.destino_publicado
       ? [el('p', {}, rico(`Ao apagar este QR, retire também os códigos de **Header tags** e **Body tags** da campanha **${a.slug}** no Alpes.one.`)),
         el('p', {}, 'Sem isso, o adesivo impresso continua abrindo a página do carro.')]
-      : el('p', {}, rico(`Se você já criou a campanha **${a.slug}** no Alpes.one, retire também os códigos de **Header tags** e **Body tags**.`)),
-    abrirAlpes({ class: 'liga' }, 'Abrir Alpes.one')),
+      : el('p', {}, rico(`Se você já criou a campanha **${a.slug}** no Alpes.one, retire também os códigos de **Header tags** e **Body tags**.`))),
     erro,
     el('div', { class: 'acoes' }, el('button', { type: 'button', class: 'cx', autofocus: true, onclick: () => janela.close() }, 'Cancelar'), sim)));
   document.body.append(janela);
