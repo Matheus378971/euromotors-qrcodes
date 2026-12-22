@@ -32,7 +32,7 @@ Os adesivos apontam para um link permanente de uma **campanha do Alpes.one**, qu
 3. Preencher o **nome**. O campo **URL** é preenchido sozinho a partir do nome: dê **triplo clique** nele e **digite o slug de novo** (ex.: `qr-m235`) para não duplicar texto.
 4. Aba **Tags > Header tags**: colar a linha gerada pelo painel, neste formato (`&` do link vira `&amp;`):
    ```
-   <meta http-equiv="refresh" content="0;url=DESTINO">
+   <script>...location.replace("DESTINO")</script><meta http-equiv="refresh" content="0;url=DESTINO">
    ```
 5. **Body tags**: colar o link de contingência gerado pelo painel (para quando o redirecionamento automático não rodar), neste formato (também com `&` do link como `&amp;`):
    ```
@@ -43,7 +43,7 @@ Os adesivos apontam para um link permanente de uma **campanha do Alpes.one**, qu
 
 ## 4. Trocar o destino depois
 
-Edite **só a URL dentro da linha** (Header tags e Body tags) na campanha e salve. Use o painel para gerar a linha nova. **O QR não muda**, o adesivo continua valendo.
+Salve o novo destino no painel, copie as linhas novas e cole **no lugar das antigas** (Header tags e Body tags) na campanha. Não edite a URL à mão: ela aparece duas vezes no Header. **O QR não muda**, o adesivo continua valendo.
 
 ## 5. Regra de ouro
 

@@ -27,8 +27,12 @@ export function buildRedirect(destino) {
     throw new DestinoInvalidoError('O destino precisa começar com https://');
   }
   const seguro = escapeAttr(url.href);
+  // O meta refresh só dispara depois que a campanha inteira carrega (imagens incluídas).
+  // O script sai na hora e esconde a campanha; o meta fica de reserva para quem está sem JavaScript.
+  const script = `var e=document.documentElement;e.style.visibility="hidden";`
+    + `setTimeout(function(){e.style.visibility=""},6000);location.replace(${JSON.stringify(url.href)})`;
   return {
-    header: `<meta http-equiv="refresh" content="0;url=${seguro}">`,
+    header: `<script>${script}</script><meta http-equiv="refresh" content="0;url=${seguro}">`,
     body: `<p>Redirecionando… <a href="${seguro}">Clique aqui se não for redirecionado automaticamente</a></p>`,
   };
 }
