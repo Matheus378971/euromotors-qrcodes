@@ -2,7 +2,6 @@
 import { buildRedirect } from '../lib/redirect.js';
 import { apontaParaProprioLink, DestinoApontaParaSiMesmoError } from '../lib/destino-proprio.js';
 import { permalinkSeguro } from '../lib/unidade.js';
-import { campanhaExiste } from '../lib/situacao.js';
 
 export class SlugDuplicadoError extends Error {
   constructor(message = 'Já existe um adesivo com esse link nesta unidade.') {
@@ -52,11 +51,11 @@ export async function criarAdesivo(client, { unidade, modelo, slug, destino }) {
     return resolver(await client.from('adesivos').insert({ unidade, modelo, slug, destino }).select().single());
   } catch (e) {
     if (!(e instanceof SlugDuplicadoError)) throw e;
-    // O link pode ser de um adesivo apagado: nesse caso, ele volta com os dados novos.
+    // O link pode ser de um adesivo apagado: nesse caso, ele volta com os dados novos e a publicação começa do zero.
     const apagado = resolver(await client.from('adesivos').select('*')
       .eq('unidade', unidade).eq('slug', slug).eq('ativo', false).maybeSingle());
     if (!apagado) throw e;
-    return alterar(client, apagado.id, { modelo, destino, ativo: true });
+    return alterar(client, apagado.id, { modelo, destino, ativo: true, destino_publicado: null });
   }
 }
 
@@ -83,11 +82,11 @@ export async function marcarNoAr(client, id, destino) {
   return alterar(client, id, { destino_publicado: destino });
 }
 
-// Apagar esconde o adesivo e conta com a retirada dos códigos da campanha (o aviso da lixeira pede isso).
+// Apagar só esconde o adesivo do painel.
 export async function apagarAdesivo(client, a) {
-  return alterar(client, a.id, { ativo: false, destino_publicado: campanhaExiste(a) ? '' : null });
+  return alterar(client, a.id, { ativo: false });
 }
 
 export async function desfazerApagar(client, a) {
-  return alterar(client, a.id, { ativo: true, destino_publicado: a.destino_publicado });
+  return alterar(client, a.id, { ativo: true });
 }

@@ -30,7 +30,7 @@ test('não abriu: diz o que conferir e não marca nada', async () => {
   assert.equal(t.um('.confira').hidden, true);
   await t.clicar(t.achar('button', 'Não abriu'));
   assert.equal(t.um('.confira').hidden, false);
-  assert.match(t.texto('.confira'), /criada em Jundiaí e está ativa.*qr-bmw-ix3.*Header tags/);
+  assert.match(t.texto('.confira'), /criada em Jundiaí e está ativa.*qr-bmw-ix3, e nenhuma outra campanha usa a mesma.*Header tags/);
   assert.equal(c.banco[0].destino_publicado, null);
 });
 

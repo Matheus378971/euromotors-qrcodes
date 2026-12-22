@@ -32,7 +32,7 @@ export const renderTestar = (raiz, { client, id, ativo }) => comAdesivo(raiz, { 
 
   const conferir = troca
     ? [`A campanha **${a.slug}** está ativa em ${u.nome}.`, 'Os códigos antigos foram apagados antes de colar os novos.', 'No fim, você clicou em **Salvar e fechar**.']
-    : [`A campanha foi criada em ${u.nome} e está ativa.`, `A **URL da Campanha** é **${a.slug}**, sem nada a mais.`, 'O código do **Header tags** foi colado inteiro.'];
+    : [`A campanha foi criada em ${u.nome} e está ativa.`, `A **URL da Campanha** é **${a.slug}**, e nenhuma outra campanha usa a mesma.`, 'O código do **Header tags** foi colado inteiro.'];
   const confira = el('div', { class: 'cinzento confira', hidden: true }, el('p', {}, el('strong', {}, 'Confira no Alpes.one')),
     el('ol', {}, conferir.map((t) => el('li', {}, rico(t)))),
     el('a', { class: 'liga', href: rotaDe(a, 'refazer') }, 'Voltar e copiar de novo'));

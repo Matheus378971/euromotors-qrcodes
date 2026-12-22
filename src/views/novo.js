@@ -3,6 +3,7 @@ import { icone } from '../icones.js';
 import { UNIDADES } from '../config.js';
 import { rotaDe } from '../rotas.js';
 import { barras, campo, enderecoImpresso, focarErro, mensagem, nomeUnidade, ocupar, palco, volta } from '../pecas.js';
+import { esquecerGuia } from '../guia.js';
 import { criarAdesivo, SlugDuplicadoError } from '../service/adesivos.js';
 import { slugDigitado, slugify, suggestSlug } from '../lib/slug.js';
 import { buildPermalink } from '../lib/permalink.js';
@@ -77,7 +78,9 @@ export function renderNovo(raiz, { client }) {
     if (focarErro(corpo)) return undefined;
     return ocupar([botao], async () => {
       try {
-        location.hash = rotaDe(await criarAdesivo(client, dados), 'publicar');
+        const a = await criarAdesivo(client, dados);
+        esquecerGuia(a);
+        location.hash = rotaDe(a, 'publicar');
       } catch (falha) {
         if (!(falha instanceof SlugDuplicadoError)) { erro.textContent = mensagem(falha); return; }
         url.erro(`Já existe um adesivo com esse link em ${UNIDADES[unidade].nome}. Mude o final da URL.`);

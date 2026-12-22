@@ -37,11 +37,11 @@ test('criarAdesivo recusa link que já está em uso na unidade, mas aceita na ou
   assert.equal(c.banco.length, 2);
 });
 
-test('criar com o link de um adesivo apagado traz o mesmo de volta, com os dados novos', async () => {
-  const c = clienteFalso([linha({ id: 'a', ...novo, destino: VELHA, destino_publicado: '', ativo: false })]);
+test('criar com o link de um adesivo apagado traz o mesmo de volta, com os dados novos e a publicação do zero', async () => {
+  const c = clienteFalso([linha({ id: 'a', ...novo, destino: VELHA, destino_publicado: novo.destino, ativo: false })]);
   const a = await criarAdesivo(c, { ...novo, modelo: 'M235i' });
   assert.equal(c.banco.length, 1);
-  assert.deepEqual([a.id, a.modelo, a.destino, a.ativo, a.destino_publicado], ['a', 'M235i', novo.destino, true, '']);
+  assert.deepEqual([a.id, a.modelo, a.destino, a.ativo, a.destino_publicado], ['a', 'M235i', novo.destino, true, null]);
 });
 
 test('erro desconhecido do banco é relançado com a mensagem original', async () => {
@@ -93,13 +93,6 @@ test('apagar esconde o adesivo e desfazer devolve do jeito que estava', async ()
   const [antes] = await listarAdesivos(c);
   await apagarAdesivo(c, antes);
   assert.deepEqual(await listarAdesivos(c), []);
-  assert.equal(c.banco[0].destino_publicado, '', 'os códigos saem da campanha junto');
   await desfazerApagar(c, antes);
   assert.deepEqual(await listarAdesivos(c), [antes]);
-});
-
-test('apagar adesivo sem campanha continua sem campanha', async () => {
-  const c = clienteFalso([linha({ id: 'a', destino_publicado: null })]);
-  await apagarAdesivo(c, c.banco[0]);
-  assert.equal(c.banco[0].destino_publicado, null);
 });

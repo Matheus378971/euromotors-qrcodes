@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { abrir } from './apoio/tela.js';
 import { clienteFalso, linha } from './apoio/cliente-falso.js';
 import { renderNovo } from '../src/views/novo.js';
+import { montarGuia } from '../src/guia.js';
 
 const URL_QR = '#url';
 const preencher = async (t, { modelo = 'BMW X1', destino = 'https://site.com.br/x1' } = {}) => {
@@ -70,4 +71,16 @@ test('cada erro aparece no próprio campo e nada é gravado', async () => {
   assert.equal(c.banco.length, 1);
   assert.equal(location.hash, '');
   assert.equal(t.um('[type=submit]').disabled, false);
+});
+
+test('criar de novo um adesivo apagado recomeça o passo a passo, mesmo que ele tenha ficado pela metade', async () => {
+  const apagado = linha({ id: 'x1', modelo: 'BMW X1', slug: 'qr-bmw-x1', destino: 'https://site.com.br/x1', ativo: false });
+  const t = await abrir(renderNovo, clienteFalso([apagado]));
+  const guia = () => montarGuia(apagado, 'criar', [{ texto: 'x', copia: { valor: 'x', visivel: document.body, oque: 'x' } }], document.createElement('a'))[0];
+  await t.clicar(guia().querySelector('button'));
+  assert.equal(guia().querySelector('li').className, 'feito');
+  await preencher(t);
+  await t.enviar();
+  assert.equal(location.hash, '#/adesivo/x1/publicar');
+  assert.equal(guia().querySelector('li').className, 'agora');
 });

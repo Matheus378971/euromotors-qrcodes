@@ -1,6 +1,6 @@
 import { el } from '../dom.js';
 import { rotaDe } from '../rotas.js';
-import { abrirAlpes, barras, cel, comAdesivo, lado, palco, pc, quem, unidadeDe } from '../pecas.js';
+import { barras, comAdesivo, lado, palco, quem, unidadeDe } from '../pecas.js';
 import { montarGuia } from '../guia.js';
 import { buildRedirect } from '../lib/redirect.js';
 import { campanhaExiste } from '../lib/situacao.js';
@@ -23,16 +23,16 @@ export const renderPublicar = (raiz, { client, id, ativo, refazer = false }) => 
   const existe = refazer || campanhaExiste(a);
   const h = codigo(header, a.destino);
   const b = codigo(body, a.destino);
-  const url = el('p', { class: 'val' }, a.slug);
-  const abre = (attrs) => abrirAlpes(attrs, pc('Abrir'), cel('Abrir Alpes.one'));
+  const val = el('p', { class: 'val' }, a.slug);
+  const url = { valor: a.slug, visivel: val, mostra: val };
+  const onde = `No Alpes.one, em **${unidadeDe(a).nome}**`;
   const passos = existe ? [
-    { texto: `Abra a campanha **${a.slug}** no Alpes.one.`, abre },
+    passoDeCopiar(`${onde}, abra a campanha com a URL:`, 'URL', url),
     passoDeCopiar('Na aba **Tags**, apague tudo de **Header tags** e cole.', 'Header tags', h),
     passoDeCopiar('Logo abaixo, apague tudo de **Body tags** e cole.', 'Body tags', b),
     { texto: 'Role até o fim e clique em **Salvar e fechar**.' },
   ] : [
-    { texto: `Abra as campanhas de **${unidadeDe(a).nome}** no Alpes.one.`, abre },
-    passoDeCopiar('Clique em **Criar** e personalize a **URL da Campanha** com:', 'URL', { valor: a.slug, visivel: url, mostra: url }),
+    passoDeCopiar(`${onde}, clique em **Criar** e personalize a **URL da Campanha** com:`, 'URL', url),
     passoDeCopiar('Abra a aba **Tags** e cole em **Header tags**.', 'Header tags', h),
     passoDeCopiar('Logo abaixo, cole em **Body tags**.', 'Body tags', b),
     { texto: 'Role até o fim e clique em **Criar e sair**.' },
