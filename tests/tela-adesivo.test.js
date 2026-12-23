@@ -4,10 +4,10 @@ import { abrir, baixados } from './apoio/tela.js';
 import { clienteFalso, linha } from './apoio/cliente-falso.js';
 import { renderAdesivo } from '../src/views/adesivo.js';
 import { renderTrocar } from '../src/views/trocar.js';
-import { rede, servirModelo } from './apoio/modelo.js';
+import { LETRAS } from './apoio/modelo.js';
 
 const P = 'https://sjrp.bmw.euromotors.com.br/novos/bmw-serie-3';
-const chaves = await servirModelo();
+const fontes = { adesivo: LETRAS };
 const S320 = linha({ id: 's320', unidade: 'riopreto', modelo: 'BMW 320 M Sport', slug: 'qr-bmw-320-m-sport', destino: P, destino_publicado: P });
 
 test('mostra a página que o QR abre, sem histórico e sem apagar', async () => {
@@ -70,7 +70,7 @@ test('desistir da troca: voltar para a página que já está publicada não pede
 });
 
 test('nome no adesivo já vem do modelo, pode mudar, e a prévia acompanha', async () => {
-  const t = await abrir(renderAdesivo, clienteFalso([S320], chaves), { id: 's320' });
+  const t = await abrir(renderAdesivo, clienteFalso([S320], fontes), { id: 's320' });
   assert.equal(t.um('#nome').value, 'BMW 320 M Sport');
   const desenho = () => t.um('.previa .impresso').getAttribute('d');
   await t.esperar(desenho);
@@ -85,7 +85,7 @@ test('nome no adesivo já vem do modelo, pode mudar, e a prévia acompanha', asy
 });
 
 test('baixa o adesivo pronto em PDF, com o nome escolhido', async () => {
-  const t = await abrir(renderAdesivo, clienteFalso([S320], chaves), { id: 's320' });
+  const t = await abrir(renderAdesivo, clienteFalso([S320], fontes), { id: 's320' });
   await t.digitar('#nome', 'BMW 320i');
   await t.clicar(t.achar('button', 'Baixar adesivo pronto'));
   await t.esperar(() => baixados.length);
@@ -95,7 +95,7 @@ test('baixa o adesivo pronto em PDF, com o nome escolhido', async () => {
 });
 
 test('letra que a fonte não tem: avisa no campo e não baixa', async () => {
-  const t = await abrir(renderAdesivo, clienteFalso([S320], chaves), { id: 's320' });
+  const t = await abrir(renderAdesivo, clienteFalso([S320], fontes), { id: 's320' });
   await t.esperar(() => t.um('.previa .impresso').getAttribute('d'));
   await t.digitar('#nome', 'BMW ★');
   assert.match(t.texto('#nome-erro'), /não tem “★”/);
@@ -105,7 +105,7 @@ test('letra que a fonte não tem: avisa no campo e não baixa', async () => {
 });
 
 test('as opções de baixar só o QR continuam', async () => {
-  const t = await abrir(renderAdesivo, clienteFalso([S320], chaves), { id: 's320' });
+  const t = await abrir(renderAdesivo, clienteFalso([S320], fontes), { id: 's320' });
   assert.deepEqual(t.todos('.cx.larga').map((b) => t.texto(b)),
     ['Baixar adesivo prontoPDF', 'Só o QR, para a gráficaSVG', 'Só o QR, para telaPNG']);
 });

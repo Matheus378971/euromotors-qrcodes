@@ -9,13 +9,13 @@ export function linha(dados) {
     atualizado_em: '2026-12-20T12:00:00Z', ...dados };
 }
 
-// `chaves`: o que a tabela de chaves devolve a quem entrou no painel.
-export function clienteFalso(linhas = [], chaves = {}) {
+// `fontes`: o que a tabela de fontes devolve a quem entrou no painel.
+export function clienteFalso(linhas = [], fontes = {}) {
   const banco = linhas.map((l) => ({ ...l }));
   const cliente = { banco, erro: null, from };
   function from(tabela) {
-    if (tabela !== 'adesivos' && tabela !== 'chaves') throw new Error(`tabela inesperada: ${tabela}`);
-    const linhasDe = tabela === 'adesivos' ? banco : Object.entries(chaves).map(([nome, valor]) => ({ nome, valor }));
+    if (tabela !== 'adesivos' && tabela !== 'fontes') throw new Error(`tabela inesperada: ${tabela}`);
+    const linhasDe = tabela === 'adesivos' ? banco : Object.entries(fontes).map(([nome, dados]) => ({ nome, dados }));
     const filtros = [];
     let acao = ['ler'];
     let ordem = null;

@@ -91,14 +91,14 @@ t('(e) adesivo novo nasce sem publicação', (await db.query('select destino_pub
 e = await err('authenticated', `update adesivos set destino_publicado=destino where id='${id}'`); t('(e) authenticated marca como publicado', e===null, e?.code);
 e = await err('anon', `update adesivos set destino_publicado='x' where id='${id}'`); t('(e) anon não marca (42501)', e?.code==='42501', e?.code);
 await db.exec(sql); t('(e) rodar o schema de novo não mexe no que já está publicado', (await db.query('select destino_publicado=destino ok from adesivos where id=$1',[id])).rows[0].ok===true);
-// chaves: abre as letras do adesivo impresso; só quem entra no painel lê, e ninguém altera pela API
-await db.exec("insert into chaves (nome, valor) values ('letras', 'abc')");
-t('(f) authenticated lê a chave', (await as('authenticated', "select valor from chaves where nome='letras'")).rows[0]?.valor==='abc');
-e = await err('anon', "select valor from chaves"); t('(f) anon não lê chave (42501)', e?.code==='42501', e?.code);
-for (const [nome, q] of [['cria', "insert into chaves values ('x','y')"], ['altera', "update chaves set valor='y'"], ['apaga', 'delete from chaves']]) {
-  e = await err('authenticated', q); t(`(f) authenticated não ${nome} chave (42501)`, e?.code==='42501', e?.code);
+// fontes: letras do nome impresso no adesivo; só quem entra no painel lê, e ninguém altera pela API
+await db.exec(`insert into fontes (nome, dados) values ('adesivo', '{"letras":{}}')`);
+t('(f) authenticated lê as letras', typeof (await as('authenticated', "select dados from fontes where nome='adesivo'")).rows[0]?.dados?.letras==='object');
+e = await err('anon', "select dados from fontes"); t('(f) anon não lê as letras (42501)', e?.code==='42501', e?.code);
+for (const [nome, q] of [['cria', "insert into fontes values ('x','{}')"], ['altera', "update fontes set dados='{}'"], ['apaga', 'delete from fontes']]) {
+  e = await err('authenticated', q); t(`(f) authenticated não ${nome} letras (42501)`, e?.code==='42501', e?.code);
 }
-await db.exec(sql); t('(f) rodar o schema de novo mantém a chave', (await db.query('select valor from chaves')).rows[0].valor==='abc');
+await db.exec(sql); t('(f) rodar o schema de novo mantém as letras', (await db.query('select count(*)::int c from fontes')).rows[0].c===1);
 const own=(await db.query("select id from adesivos where slug='qr-own'")).rows[0].id;
 await db.exec(`delete from auth.users where id='${U}'`);
 const cp=(await db.query(`select criado_por from adesivos where id='${own}'`)).rows[0].criado_por;

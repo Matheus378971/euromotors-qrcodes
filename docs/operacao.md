@@ -5,7 +5,7 @@ Os adesivos apontam para um link permanente de uma **campanha do Alpes.one**, qu
 ## 1. Primeira instalação (ordem)
 
 1. Criar um projeto no Supabase (plano Free).
-2. No Supabase, abrir o SQL Editor e rodar o conteúdo de `supabase/schema.sql`.
+2. No Supabase, abrir o SQL Editor e rodar o conteúdo de `supabase/schema.sql`. Depois, gravar as letras do adesivo (seção 4, "Trocar o modelo do adesivo"). Sem elas, o PDF pronto não baixa.
 3. Em **Authentication > Users**, criar os 3 usuários (e-mail e senha), marcando **Auto Confirm**.
 4. Em **Authentication > Sign In / Providers**, manter **"Allow new users to sign up" DESLIGADO** e **"Allow anonymous sign-ins" DESLIGADO**. O `tests/rls-check.sh` (passo 8) verifica os dois.
 5. Preencher `SUPABASE_URL` e `SUPABASE_ANON_KEY` em `src/config.js`. Copiar a chave **"publishable"** (`sb_publishable_...`) em **Settings > API Keys** (a "anon" legacy também funciona, mas o Supabase vai aposentá-la). **Nunca** a "secret" nem a `service_role`. Se o login falhar com a chave publishable, a primeira coisa a conferir é a versão do supabase-js em `vendor/supabase.js`.
@@ -46,11 +46,11 @@ No banco, a coluna `destino_publicado` guarda a página que os códigos colados 
 
 ### Trocar o modelo do adesivo
 
-O modelo veio do `Base.pptx` e fica em `src/modelo/`:
+O modelo veio do `Base.pptx`. A arte e as medidas ficam em `src/modelo/`; as letras, no Supabase:
 
 - `arte.jpg`: a faixa com a logo e o "Saiba mais". Para trocar, basta substituir o arquivo por outro JPEG na mesma proporção.
 - `compor.js`: tamanho da página e posição do QR e do nome, em pontos (1 cm = 28,35 pontos).
-- `letras.bin`: as letras da BMWTypeNext Regular. A fonte é da BMW e este repositório é público, então o arquivo vai **cifrado**, e a chave fica na tabela `chaves` do Supabase, que só quem entra no painel lê. Para gerar de novo: `python3 scripts/letras.py BMWTypeNext-Regular.otf`, e rodar no Supabase o SQL que ele mostra. **Nunca subir a fonte nem a chave para o GitHub.**
+- **Letras do nome:** são da BMWTypeNext Regular. A fonte é da BMW e este repositório é público, então elas ficam na tabela `fontes` do Supabase, que só quem entra no painel lê. Para gerar de novo: `python3 scripts/letras.py BMWTypeNext-Regular.otf > letras.sql`, colar o conteúdo no SQL Editor do Supabase e rodar. **Nunca subir a fonte nem o `letras.sql` para o GitHub.**
 
 ## 5. Regra de ouro
 

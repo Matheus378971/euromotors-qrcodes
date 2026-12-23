@@ -89,12 +89,12 @@ create policy historico_select on historico_destinos for select to authenticated
 drop policy if exists keepalive_select on keepalive;
 create policy keepalive_select on keepalive for select to anon, authenticated using (true);
 
--- Chave que abre src/modelo/letras.bin, as letras do nome impresso no adesivo. A fonte é da BMW e o repositório é
--- público: por isso o arquivo vai cifrado e só quem entra no painel lê a chave. O valor nunca entra no repositório
--- (scripts/letras.py mostra o comando para gravar).
-create table if not exists chaves (nome text primary key, valor text not null);
-alter table chaves enable row level security;
-revoke all on chaves from anon, authenticated;
-grant select on chaves to authenticated;
-drop policy if exists chaves_select on chaves;
-create policy chaves_select on chaves for select to authenticated using (true);
+-- Letras do nome impresso no adesivo: contornos da fonte BMWTypeNext, na linha 'adesivo'. A fonte é da BMW e o
+-- repositório é público: por isso elas ficam só aqui, e só quem entra no painel lê (scripts/letras.py gera o comando
+-- que grava).
+create table if not exists fontes (nome text primary key, dados json not null);
+alter table fontes enable row level security;
+revoke all on fontes from anon, authenticated;
+grant select on fontes to authenticated;
+drop policy if exists fontes_select on fontes;
+create policy fontes_select on fontes for select to authenticated using (true);
