@@ -1,6 +1,6 @@
 // Banco de mentira, em memória, com as regras do Supabase que o painel usa: filtro por igualdade, ordem,
 // link único por unidade e só as colunas liberadas no schema.sql podem ser alteradas.
-const ALTERAVEIS = new Set(['modelo', 'slug', 'destino', 'ativo', 'destino_publicado']);
+const ALTERAVEIS = new Set(['modelo', 'destino', 'ativo', 'destino_publicado']);
 const NENHUMA = { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' };
 
 export function linha(dados) {
@@ -9,13 +9,13 @@ export function linha(dados) {
     atualizado_em: '2026-12-20T12:00:00Z', ...dados };
 }
 
-// `chaves`: o que a tabela de chaves devolve a quem entrou no painel.
-export function clienteFalso(linhas = [], chaves = {}) {
+// `fontes`: o que a tabela de fontes devolve a quem entrou no painel.
+export function clienteFalso(linhas = [], fontes = {}) {
   const banco = linhas.map((l) => ({ ...l }));
   const cliente = { banco, erro: null, from };
   function from(tabela) {
-    if (tabela !== 'adesivos' && tabela !== 'chaves') throw new Error(`tabela inesperada: ${tabela}`);
-    const linhasDe = tabela === 'adesivos' ? banco : Object.entries(chaves).map(([nome, valor]) => ({ nome, valor }));
+    if (tabela !== 'adesivos' && tabela !== 'fontes') throw new Error(`tabela inesperada: ${tabela}`);
+    const linhasDe = tabela === 'adesivos' ? banco : Object.entries(fontes).map(([nome, dados]) => ({ nome, dados }));
     const filtros = [];
     let acao = ['ler'];
     let ordem = null;

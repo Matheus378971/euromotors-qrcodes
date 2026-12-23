@@ -5,12 +5,12 @@ Os adesivos apontam para um link permanente de uma **campanha do Alpes.one**, qu
 ## 1. Primeira instalação (ordem)
 
 1. Criar um projeto no Supabase (plano Free).
-2. No Supabase, abrir o SQL Editor e rodar o conteúdo de `supabase/schema.sql`.
+2. No Supabase, abrir o SQL Editor e rodar o conteúdo de `supabase/schema.sql`. Depois, gravar as letras do adesivo (seção 4, "Trocar o modelo do adesivo"). Sem elas, o PDF pronto não baixa.
 3. Em **Authentication > Users**, criar os 3 usuários (e-mail e senha), marcando **Auto Confirm**.
 4. Em **Authentication > Sign In / Providers**, manter **"Allow new users to sign up" DESLIGADO** e **"Allow anonymous sign-ins" DESLIGADO**. O `tests/rls-check.sh` (passo 8) verifica os dois.
-5. Preencher `SUPABASE_URL` e `SUPABASE_ANON_KEY` em `src/config.js`. Copiar a chave **"publishable"** (`sb_publishable_...`) em **Settings > API Keys** (a "anon" legacy também funciona, mas o Supabase vai aposentá-la). **Nunca** a "secret" nem a `service_role`. Se o login falhar com a chave publishable, a primeira coisa a conferir é a versão do supabase-js em `src/supabase.js`.
+5. Preencher `SUPABASE_URL` e `SUPABASE_ANON_KEY` em `src/config.js`. Copiar a chave **"publishable"** (`sb_publishable_...`) em **Settings > API Keys** (a "anon" legacy também funciona, mas o Supabase vai aposentá-la). **Nunca** a "secret" nem a `service_role`. Se o login falhar com a chave publishable, a primeira coisa a conferir é a versão do supabase-js em `vendor/supabase.js`.
 6. Subir o código para um repositório **público** chamado `euromotors-qrcodes`.
-7. Em **Settings > Pages**, escolher a fonte **GitHub Actions**. Depois disso, em **Actions > Publicar no Pages > Run workflow** (a primeira execução, feita antes de ativar o Pages, falha). O painel fica em `https://<conta>.github.io/euromotors-qrcodes/`.
+7. Em **Settings > Pages**, escolher a fonte **GitHub Actions**. Com **Deploy from a branch**, o GitHub publica o repositório inteiro, com documentos e testes, e sem esperar os testes. Depois disso, em **Actions > Publicar no Pages > Run workflow** (a primeira execução, feita antes de ativar o Pages, falha). O painel fica em `https://<conta>.github.io/euromotors-qrcodes/`.
 8. Rodar a checagem de segurança do banco:
    ```
    SUPABASE_URL=https://xxxx.supabase.co SUPABASE_ANON_KEY=... bash tests/rls-check.sh
@@ -46,11 +46,11 @@ No banco, a coluna `destino_publicado` guarda a página que os códigos colados 
 
 ### Trocar o modelo do adesivo
 
-O modelo veio do `Base.pptx` e fica em `src/modelo/`:
+O modelo veio do `Base.pptx`. A arte e as medidas ficam em `src/modelo/`; as letras, no Supabase:
 
 - `arte.jpg`: a faixa com a logo e o "Saiba mais". Para trocar, basta substituir o arquivo por outro JPEG na mesma proporção.
 - `compor.js`: tamanho da página e posição do QR e do nome, em pontos (1 cm = 28,35 pontos).
-- `letras.bin`: as letras da BMWTypeNext Regular. A fonte é da BMW e este repositório é público, então o arquivo vai **cifrado**, e a chave fica na tabela `chaves` do Supabase, que só quem entra no painel lê. Para gerar de novo: `python3 scripts/letras.py BMWTypeNext-Regular.otf`, e rodar no Supabase o SQL que ele mostra. **Nunca subir a fonte nem a chave para o GitHub.**
+- **Letras do nome:** são da BMWTypeNext Regular. A fonte é da BMW e este repositório é público, então elas ficam na tabela `fontes` do Supabase, que só quem entra no painel lê. Para gerar de novo: `python3 scripts/letras.py BMWTypeNext-Regular.otf > letras.sql`, colar o conteúdo no SQL Editor do Supabase e rodar. **Nunca subir a fonte nem o `letras.sql` para o GitHub.**
 
 ## 5. Regra de ouro
 
@@ -58,13 +58,14 @@ O modelo veio do `Base.pptx` e fica em `src/modelo/`:
 
 ## 6. GitHub Actions (agendamentos)
 
-- **Keep-alive:** roda a cada 3 dias e evita que o Supabase Free pause. Ele lê o endereço e a chave pública de `src/config.js`, sem nada para configurar no GitHub, e **falha** se o Supabase não responder `204`. Se falhar, veja o motivo na aba **Actions**.
+- **Publicar no Pages:** a cada pull request juntado, roda os testes e só publica se todos passarem. Se algum falhar, o painel que já está no ar continua.
+- **Keep-alive:** roda 4 vezes por dia e evita que o Supabase Free pause. Ele lê o endereço e a chave pública de `src/config.js`, sem nada para configurar no GitHub, e **falha** se o Supabase não responder `204`. Se falhar, veja o motivo na aba **Actions**.
 - Em repositório público, **workflows agendados são desativados após 60 dias sem atividade** no repositório. Depois de desativado, só volta com: aba **Actions** > escolha o workflow > **Enable workflow**. Um commit de verdade a cada ~45 dias **evita** a desativação.
 - **Lembrete:** fazer um commit de verdade a cada ~45 dias (é a forma segura de evitar a desativação).
 
 ## 7. Projeto Supabase pausado
 
-Se o projeto pausar, abra o painel do Supabase e use **Restore project**. Só dá para restaurar até **90 dias** após a pausa; depois disso os dados podem ser perdidos. Os adesivos continuam funcionando mesmo com o projeto pausado.
+Se o projeto pausar, abra o painel do Supabase e use **Restore project**. Só dá para restaurar até **1 ano** após a pausa; depois disso os dados podem ser perdidos. Os adesivos continuam funcionando mesmo com o projeto pausado.
 
 ## 8. Unidades
 
@@ -79,7 +80,7 @@ O app precisa de internet, porque os dados ficam no Supabase.
 
 ## 9. Pendências antes de usar adesivos
 
-- [ ] **Apagar a campanha de teste `qr-teste`** (ID 1089, Jundiaí) do hub depois dos testes; nunca usar em adesivo.
+- [ ] **Apagar a campanha de teste `qr-teste`** (Jundiaí) do hub depois dos testes; nunca usar em adesivo.
 
 ## 10. Piloto (a fazer)
 

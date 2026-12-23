@@ -10,6 +10,7 @@ import { renderAdesivo } from './views/adesivo.js';
 import { renderTrocar } from './views/trocar.js';
 import { criarGuardaRender } from './lib/guarda-render.js';
 import { prepararInstalacao } from './instalar.js';
+import { recado } from './pecas.js';
 
 const TELAS = {
   lista: renderLista,
@@ -29,7 +30,8 @@ let primeira = true;
 prepararInstalacao(document.getElementById('instalar'));
 
 document.getElementById('sair').addEventListener('click', async () => {
-  if (supabase) await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) { recado('Sem resposta do servidor. Você continua conectado: tente de novo.'); return; }
   location.hash = '#/login';
 });
 

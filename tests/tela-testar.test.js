@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { abrir } from './apoio/tela.js';
 import { clienteFalso, linha } from './apoio/cliente-falso.js';
 import { renderTestar } from '../src/views/testar.js';
+import { renderPublicar } from '../src/views/publicar.js';
 
 const IX3 = linha({ id: 'ix3', modelo: 'BMW iX3', slug: 'qr-bmw-ix3', destino: 'https://site.com.br/ix3' });
 
@@ -37,6 +38,17 @@ test('não abriu: diz o que conferir e não marca nada', async () => {
 test('voltar para copiar de novo leva a refazer, porque a campanha já foi criada', async () => {
   const t = await abrir(renderTestar, clienteFalso([IX3]), { id: 'ix3' });
   assert.equal(t.achar('.confira a', 'Voltar e copiar de novo').getAttribute('href'), '#/adesivo/ix3/refazer');
+});
+
+test('trocou a página e não abriu: voltar recomeça os passos, em vez de mostrar tudo feito', async () => {
+  const o = { client: clienteFalso([{ ...IX3, destino_publicado: 'https://site.com.br/antiga' }]), id: 'ix3', ativo: () => true };
+  const t = await abrir(renderPublicar, o.client, o);
+  for (const b of t.todos('.guia button')) await t.clicar(b);
+  assert.equal(t.todos('.guia .feito').length, 3);
+  await renderTestar(t.um('main'), o);
+  await t.clicar(t.achar('.confira a', 'Voltar e copiar de novo'));
+  await renderPublicar(t.um('main'), { ...o, refazer: true });
+  assert.equal(t.todos('.guia .feito').length, 0);
 });
 
 test('página trocada: pede a página nova e, se abrir certo, avisa que o adesivo continua o mesmo', async () => {

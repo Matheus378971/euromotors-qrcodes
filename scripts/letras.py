@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
 """Prepara as letras do nome impresso no adesivo.
 
-    python3 scripts/letras.py BMWTypeNext-Regular.otf
+    python3 scripts/letras.py BMWTypeNext-Regular.otf > letras.sql
 
-Grava os contornos em src/modelo/letras.bin e mostra o SQL com a chave, para rodar no Supabase.
-A fonte é da BMW e este repositório é público: por isso o arquivo vai cifrado (AES-256-GCM) e a
-chave nunca entra aqui. Precisa de: pip install fonttools uharfbuzz cryptography
+Depois, cole o conteúdo de letras.sql no SQL Editor do Supabase e rode. A fonte é da BMW e este
+repositório é público: nem ela nem o letras.sql entram aqui. Precisa de: pip install fonttools uharfbuzz
 """
 import json
-import secrets
 import sys
-from pathlib import Path
 
 import uharfbuzz as hb
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 
@@ -45,10 +41,7 @@ def largura(texto):
 sozinha = {c: largura(c) for c in usadas}
 pares = {a + b: d for a in usadas for b in usadas if (a + b).strip() and (d := largura(a + b) - sozinha[a] - sozinha[b])}
 dados = json.dumps({'letras': {c: [medidas[mapa[ord(c)]][0], contorno(c)] for c in usadas}, 'pares': pares},
-                   ensure_ascii=False, separators=(',', ':')).encode()
+                   ensure_ascii=False, separators=(',', ':'))
 
-chave, inicio = secrets.token_bytes(32), secrets.token_bytes(12)
-destino = Path(__file__).parent.parent / 'src/modelo/letras.bin'
-destino.write_bytes(inicio + AESGCM(chave).encrypt(inicio, dados, None))
-print(f'-- {len(usadas)} letras, {len(pares)} pares, {destino.stat().st_size} bytes em {destino}', file=sys.stderr)
-print(f"insert into chaves (nome, valor) values ('letras', '{chave.hex()}') on conflict (nome) do update set valor = excluded.valor;")
+print(f'-- {len(usadas)} letras, {len(pares)} pares')
+print(f"insert into fontes (nome, dados) values ('adesivo', $letras${dados}$letras$) on conflict (nome) do update set dados = excluded.dados;")

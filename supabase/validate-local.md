@@ -10,7 +10,7 @@ node check.mjs <caminho>/supabase/schema.sql          # projeto novo, sem grants
 AUTO=1 node check.mjs <caminho>/supabase/schema.sql   # projeto antigo, com grants automáticos
 ```
 
-Saída esperada: 42 linhas `PASS` e, no fim, `0 falha(s)` (exit 0). Sem `supabase/schema.sql`, falha na primeira linha (RED).
+Saída esperada: 43 linhas `PASS` e, no fim, `0 falha(s)` (exit 0). Sem `supabase/schema.sql`, falha na primeira linha (RED).
 
 Limite: o PGlite não valida PostgREST/JWT/chave anon. Isso só se testa no projeto real com `tests/rls-check.sh`.
 
@@ -81,24 +81,24 @@ const V='22222222-2222-2222-2222-222222222222';
 await db.exec(`insert into auth.users values ('${V}')`);
 e = await err('authenticated', `insert into adesivos(unidade,modelo,slug,destino,criado_por) values ('jundiai','X','qr-v','https://a.com.br/',$1)`,[V]); t('(a) insert com criado_por de outro usuário rejeitado', e?.code==='42501', e?.code);
 e = await err('authenticated', `insert into adesivos(unidade,modelo,slug,destino,criado_por) values ('jundiai','X','qr-own','https://a.com.br/',$1)`,[U]); t('(b) insert com próprio id ok', e===null);
-for (const c of ['criado_por','id','criado_em']) { const val = c==='criado_em'?"now()":c==='id'?'gen_random_uuid()':`'${V}'`; e = await err('authenticated', `update adesivos set ${c}=${val} where id='${id}'`); t(`(c) update de ${c} negado`, e?.code==='42501', e?.code); }
+for (const c of ['criado_por','id','criado_em','slug']) { const val = c==='criado_em'?"now()":c==='id'?'gen_random_uuid()':`'${V}'`; e = await err('authenticated', `update adesivos set ${c}=${val} where id='${id}'`); t(`(c) update de ${c} negado`, e?.code==='42501', e?.code); }
 e = await err('authenticated', `update adesivos set atualizado_em=now() where id='${id}'`); t('(c) update de atualizado_em negado', e?.code==='42501', e?.code);
 const hc0=(await db.query('select count(*)::int c from historico_destinos')).rows[0].c;
-e = await err('authenticated', `update adesivos set destino='https://a.com.br/3', ativo=true, slug='qr-m235b', modelo='M235i' where id='${id}'`); t('(c) update de destino/ativo/slug/modelo ok', e===null, e?.code);
+e = await err('authenticated', `update adesivos set destino='https://a.com.br/3', ativo=true, modelo='M235i' where id='${id}'`); t('(c) update de destino/ativo/modelo ok', e===null, e?.code);
 t('(c) trigger ainda loga', (await db.query('select count(*)::int c from historico_destinos')).rows[0].c===hc0+1);
 // destino_publicado: página que os códigos colados no Alpes.one abrem
 t('(e) adesivo novo nasce sem publicação', (await db.query('select destino_publicado p from adesivos where id=$1',[id])).rows[0].p===null);
 e = await err('authenticated', `update adesivos set destino_publicado=destino where id='${id}'`); t('(e) authenticated marca como publicado', e===null, e?.code);
 e = await err('anon', `update adesivos set destino_publicado='x' where id='${id}'`); t('(e) anon não marca (42501)', e?.code==='42501', e?.code);
 await db.exec(sql); t('(e) rodar o schema de novo não mexe no que já está publicado', (await db.query('select destino_publicado=destino ok from adesivos where id=$1',[id])).rows[0].ok===true);
-// chaves: abre as letras do adesivo impresso; só quem entra no painel lê, e ninguém altera pela API
-await db.exec("insert into chaves (nome, valor) values ('letras', 'abc')");
-t('(f) authenticated lê a chave', (await as('authenticated', "select valor from chaves where nome='letras'")).rows[0]?.valor==='abc');
-e = await err('anon', "select valor from chaves"); t('(f) anon não lê chave (42501)', e?.code==='42501', e?.code);
-for (const [nome, q] of [['cria', "insert into chaves values ('x','y')"], ['altera', "update chaves set valor='y'"], ['apaga', 'delete from chaves']]) {
-  e = await err('authenticated', q); t(`(f) authenticated não ${nome} chave (42501)`, e?.code==='42501', e?.code);
+// fontes: letras do nome impresso no adesivo; só quem entra no painel lê, e ninguém altera pela API
+await db.exec(`insert into fontes (nome, dados) values ('adesivo', '{"letras":{}}')`);
+t('(f) authenticated lê as letras', typeof (await as('authenticated', "select dados from fontes where nome='adesivo'")).rows[0]?.dados?.letras==='object');
+e = await err('anon', "select dados from fontes"); t('(f) anon não lê as letras (42501)', e?.code==='42501', e?.code);
+for (const [nome, q] of [['cria', "insert into fontes values ('x','{}')"], ['altera', "update fontes set dados='{}'"], ['apaga', 'delete from fontes']]) {
+  e = await err('authenticated', q); t(`(f) authenticated não ${nome} letras (42501)`, e?.code==='42501', e?.code);
 }
-await db.exec(sql); t('(f) rodar o schema de novo mantém a chave', (await db.query('select valor from chaves')).rows[0].valor==='abc');
+await db.exec(sql); t('(f) rodar o schema de novo mantém as letras', (await db.query('select count(*)::int c from fontes')).rows[0].c===1);
 const own=(await db.query("select id from adesivos where slug='qr-own'")).rows[0].id;
 await db.exec(`delete from auth.users where id='${U}'`);
 const cp=(await db.query(`select criado_por from adesivos where id='${own}'`)).rows[0].criado_por;

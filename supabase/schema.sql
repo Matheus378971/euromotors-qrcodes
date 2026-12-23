@@ -70,14 +70,14 @@ drop policy if exists adesivos_update on adesivos;
 create policy adesivos_select on adesivos for select to authenticated using (true);
 create policy adesivos_insert on adesivos for insert to authenticated with check (criado_por = auth.uid());
 create policy adesivos_update on adesivos for update to authenticated using (true) with check (true);
--- Colunas protegidas: clientes só alteram modelo, slug, destino, ativo e destino_publicado
--- (id, criado_por, criado_em e atualizado_em não; o gatilho cuida de atualizado_em)
+-- Colunas protegidas: clientes só alteram modelo, destino, ativo e destino_publicado. unidade e slug formam o link
+-- impresso no carro e não mudam nunca; id, criado_por, criado_em e atualizado_em também não (o gatilho cuida do último).
 -- Projetos novos do Supabase não liberam tabelas para a API sozinhos: os grants são explícitos.
 revoke all on adesivos, historico_destinos, keepalive from anon, authenticated;
 grant select, insert on adesivos to authenticated;
 grant select on historico_destinos to authenticated;
 grant select on keepalive to anon, authenticated;
-grant update (modelo, slug, destino, ativo, destino_publicado) on adesivos to authenticated;
+grant update (modelo, destino, ativo, destino_publicado) on adesivos to authenticated;
 
 -- sem política de delete: a lixeira do painel só esconde o adesivo (ativo = false)
 
@@ -89,12 +89,12 @@ create policy historico_select on historico_destinos for select to authenticated
 drop policy if exists keepalive_select on keepalive;
 create policy keepalive_select on keepalive for select to anon, authenticated using (true);
 
--- Chave que abre src/modelo/letras.bin, as letras do nome impresso no adesivo. A fonte é da BMW e o repositório é
--- público: por isso o arquivo vai cifrado e só quem entra no painel lê a chave. O valor nunca entra no repositório
--- (scripts/letras.py mostra o comando para gravar).
-create table if not exists chaves (nome text primary key, valor text not null);
-alter table chaves enable row level security;
-revoke all on chaves from anon, authenticated;
-grant select on chaves to authenticated;
-drop policy if exists chaves_select on chaves;
-create policy chaves_select on chaves for select to authenticated using (true);
+-- Letras do nome impresso no adesivo: contornos da fonte BMWTypeNext, na linha 'adesivo'. A fonte é da BMW e o
+-- repositório é público: por isso elas ficam só aqui, e só quem entra no painel lê (scripts/letras.py gera o comando
+-- que grava).
+create table if not exists fontes (nome text primary key, dados json not null);
+alter table fontes enable row level security;
+revoke all on fontes from anon, authenticated;
+grant select on fontes to authenticated;
+drop policy if exists fontes_select on fontes;
+create policy fontes_select on fontes for select to authenticated using (true);
