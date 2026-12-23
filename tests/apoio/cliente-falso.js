@@ -1,6 +1,6 @@
 // Banco de mentira, em memória, com as regras do Supabase que o painel usa: filtro por igualdade, ordem,
 // link único por unidade e só as colunas liberadas no schema.sql podem ser alteradas.
-const ALTERAVEIS = new Set(['modelo', 'slug', 'destino', 'ativo', 'destino_publicado']);
+const ALTERAVEIS = new Set(['modelo', 'destino', 'ativo', 'destino_publicado']);
 const NENHUMA = { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' };
 
 export function linha(dados) {

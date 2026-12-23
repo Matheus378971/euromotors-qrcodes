@@ -10,7 +10,7 @@ node check.mjs <caminho>/supabase/schema.sql          # projeto novo, sem grants
 AUTO=1 node check.mjs <caminho>/supabase/schema.sql   # projeto antigo, com grants automáticos
 ```
 
-Saída esperada: 42 linhas `PASS` e, no fim, `0 falha(s)` (exit 0). Sem `supabase/schema.sql`, falha na primeira linha (RED).
+Saída esperada: 43 linhas `PASS` e, no fim, `0 falha(s)` (exit 0). Sem `supabase/schema.sql`, falha na primeira linha (RED).
 
 Limite: o PGlite não valida PostgREST/JWT/chave anon. Isso só se testa no projeto real com `tests/rls-check.sh`.
 
@@ -81,10 +81,10 @@ const V='22222222-2222-2222-2222-222222222222';
 await db.exec(`insert into auth.users values ('${V}')`);
 e = await err('authenticated', `insert into adesivos(unidade,modelo,slug,destino,criado_por) values ('jundiai','X','qr-v','https://a.com.br/',$1)`,[V]); t('(a) insert com criado_por de outro usuário rejeitado', e?.code==='42501', e?.code);
 e = await err('authenticated', `insert into adesivos(unidade,modelo,slug,destino,criado_por) values ('jundiai','X','qr-own','https://a.com.br/',$1)`,[U]); t('(b) insert com próprio id ok', e===null);
-for (const c of ['criado_por','id','criado_em']) { const val = c==='criado_em'?"now()":c==='id'?'gen_random_uuid()':`'${V}'`; e = await err('authenticated', `update adesivos set ${c}=${val} where id='${id}'`); t(`(c) update de ${c} negado`, e?.code==='42501', e?.code); }
+for (const c of ['criado_por','id','criado_em','slug']) { const val = c==='criado_em'?"now()":c==='id'?'gen_random_uuid()':`'${V}'`; e = await err('authenticated', `update adesivos set ${c}=${val} where id='${id}'`); t(`(c) update de ${c} negado`, e?.code==='42501', e?.code); }
 e = await err('authenticated', `update adesivos set atualizado_em=now() where id='${id}'`); t('(c) update de atualizado_em negado', e?.code==='42501', e?.code);
 const hc0=(await db.query('select count(*)::int c from historico_destinos')).rows[0].c;
-e = await err('authenticated', `update adesivos set destino='https://a.com.br/3', ativo=true, slug='qr-m235b', modelo='M235i' where id='${id}'`); t('(c) update de destino/ativo/slug/modelo ok', e===null, e?.code);
+e = await err('authenticated', `update adesivos set destino='https://a.com.br/3', ativo=true, modelo='M235i' where id='${id}'`); t('(c) update de destino/ativo/modelo ok', e===null, e?.code);
 t('(c) trigger ainda loga', (await db.query('select count(*)::int c from historico_destinos')).rows[0].c===hc0+1);
 // destino_publicado: página que os códigos colados no Alpes.one abrem
 t('(e) adesivo novo nasce sem publicação', (await db.query('select destino_publicado p from adesivos where id=$1',[id])).rows[0].p===null);

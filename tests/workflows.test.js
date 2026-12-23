@@ -14,7 +14,7 @@ test('os dois workflows existem', () => {
 
 test('keepalive: agenda, dispara manual e roda a rotina do repositório', () => {
   const t = ler(KEEP);
-  assert.ok(t.includes("cron: '0 12 */3 * *'"));
+  assert.ok(t.includes("cron: '17 */6 * * *'"));
   assert.ok(t.includes('workflow_dispatch'));
   assert.ok(t.includes('contents: read'));
   assert.match(t, /uses: actions\/checkout@v4[\s\S]*run: node \.github\/keepalive\.mjs/);
@@ -36,6 +36,13 @@ test('pages: publica somente index.html, src e vendor, sem config.js', () => {
   }
   for (const p of ['pages: write', 'id-token: write', 'contents: read', 'github-pages'])
     assert.ok(limpo.includes(p), p);
+});
+
+test('pages: só publica se os testes passarem, e eles rodam sem permissão de publicar', () => {
+  const [antes, testes, deploy] = ler(PAGES).split(/^  (?:testes|deploy):$/m);
+  assert.match(testes, /run: npm ci\n\s*- run: npm test\n/);
+  assert.match(deploy, /^\s+needs: testes$/m);
+  assert.doesNotMatch(antes + testes, /write/);
 });
 
 test('nenhum workflow tem URL do Supabase ou JWT fixos', () => {
