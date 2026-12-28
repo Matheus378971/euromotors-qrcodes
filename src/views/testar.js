@@ -35,7 +35,7 @@ export const renderTestar = (raiz, { client, id, ativo }) => comAdesivo(raiz, { 
     : [`A campanha foi criada em ${u.nome} e está ativa.`, `A **URL da Campanha** é **${a.slug}**, e nenhuma outra campanha usa a mesma.`, 'O código do **Header tags** foi colado inteiro.'];
   const confira = el('div', { class: 'cinzento confira', hidden: true }, el('p', {}, el('strong', {}, 'Confira no Alpes.one')),
     el('ol', {}, conferir.map((t) => el('li', {}, rico(t)))),
-    el('a', { class: 'liga', href: rotaDe(a, 'refazer') }, 'Voltar e copiar de novo'));
+    el('a', { class: 'liga', href: rotaDe(a, 'refazer'), onclick: () => esquecerGuia(a) }, 'Voltar e copiar de novo'));
 
   palco(raiz, { titulo: `Testar ${a.modelo}`, classe: 'grande', topo: quem(a), ...lado(a, link),
     corpo: el('div', { class: 'corpo teste' }, barras(3, a),

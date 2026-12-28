@@ -1,10 +1,11 @@
 # Evita que o projeto gratuito do Supabase seja pausado por inatividade.
-# Chama a função registrar_keepalive() a cada 3 dias (rotina em .github/keepalive.mjs).
+# Chama a função registrar_keepalive() de hora em hora (rotina em .github/keepalive.mjs).
+# O Supabase pede alguns pedidos por dia, sem garantir um número: com 1 a cada 3 dias, ele pausou em 27/12/2026.
 name: Keep-alive Supabase
 
 on:
   schedule:
-    - cron: '0 12 */3 * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:

@@ -24,8 +24,8 @@ export function renderLogin(raiz, { client, configurado, aoEntrar }) {
       senha.erro();
       return ocupar([botao], async () => {
         const { error } = await client.auth.signInWithPassword({ email: email.entrada.value.trim(), password: senha.entrada.value });
-        if (error && semResposta(error)) { erro.textContent = mensagem(error); return; }
-        if (error) { senha.erro('E-mail ou senha incorretos.'); senha.entrada.focus(); return; }
+        if (error?.status === 400) { senha.erro('E-mail ou senha incorretos.'); senha.entrada.focus(); return; }
+        if (error) { erro.textContent = semResposta(error) ? mensagem(error) : 'Não deu para entrar agora. Tente de novo em alguns minutos.'; return; }
         try { await client.rpc('registrar_keepalive'); } catch { /* reforço opcional */ }
         aoEntrar();
       });

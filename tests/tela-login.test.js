@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { abrir } from './apoio/tela.js';
 import { renderLogin } from '../src/views/login.js';
 
-const cliente = (erro) => ({ rpc: async () => {}, auth: { signInWithPassword: async ({ email, password }) => ({ error: erro || !email || !password ? { message: 'Invalid' } : null }) } });
+const cliente = (erro) => ({ rpc: async () => {}, auth: { signInWithPassword: async ({ email, password }) => ({ error: erro || !email || !password ? { status: 400, message: 'Invalid login credentials' } : null }) } });
 
 test('mostrar senha revela e esconde de novo', async () => {
   const t = await abrir(renderLogin, cliente(), { configurado: true, aoEntrar() {} });
