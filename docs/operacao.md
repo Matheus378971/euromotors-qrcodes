@@ -59,13 +59,13 @@ O modelo veio do `Base.pptx`. A arte e as medidas ficam em `src/modelo/`; as let
 ## 6. GitHub Actions (agendamentos)
 
 - **Publicar no Pages:** a cada pull request juntado, roda os testes e só publica se todos passarem. Se algum falhar, o painel que já está no ar continua.
-- **Keep-alive:** roda 4 vezes por dia e evita que o Supabase Free pause. Ele lê o endereço e a chave pública de `src/config.js`, sem nada para configurar no GitHub, e **falha** se o Supabase não responder `204`. Se falhar, veja o motivo na aba **Actions**.
+- **Keep-alive:** roda de hora em hora e evita que o Supabase Free pause. O Supabase pede alguns pedidos ao banco por dia, sem garantir um número: com 1 a cada 3 dias, o projeto pausou em 27/12/2026. Ele lê o endereço e a chave pública de `src/config.js`, sem nada para configurar no GitHub, e **falha** se o Supabase não responder `204`. Se falhar, veja o motivo na aba **Actions**.
 - Em repositório público, **workflows agendados são desativados após 60 dias sem atividade** no repositório. Depois de desativado, só volta com: aba **Actions** > escolha o workflow > **Enable workflow**. Um commit de verdade a cada ~45 dias **evita** a desativação.
 - **Lembrete:** fazer um commit de verdade a cada ~45 dias (é a forma segura de evitar a desativação).
 
 ## 7. Projeto Supabase pausado
 
-Se o projeto pausar, abra o painel do Supabase e use **Restore project**. Só dá para restaurar até **1 ano** após a pausa; depois disso os dados podem ser perdidos. Os adesivos continuam funcionando mesmo com o projeto pausado.
+Se o projeto pausar, abra o painel do Supabase e use **Resume project**. Em alguns minutos ele volta com tudo como estava. Só dá para restaurar até **1 ano** após a pausa; depois disso os dados podem ser perdidos. Os adesivos continuam funcionando mesmo com o projeto pausado.
 
 ## 8. Unidades
 

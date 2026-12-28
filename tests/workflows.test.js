@@ -14,7 +14,7 @@ test('os dois workflows existem', () => {
 
 test('keepalive: agenda, dispara manual e roda a rotina do repositório', () => {
   const t = ler(KEEP);
-  assert.ok(t.includes("cron: '17 */6 * * *'"));
+  assert.ok(t.includes("cron: '17 * * * *'"));
   assert.ok(t.includes('workflow_dispatch'));
   assert.ok(t.includes('contents: read'));
   assert.match(t, /uses: actions\/checkout@v4[\s\S]*run: node \.github\/keepalive\.mjs/);
